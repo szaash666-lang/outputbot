@@ -2,33 +2,90 @@
 # section, a hash of its English and Chinese blocks outside code blocks and generated regions.
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write README.md
-/deepseek-harness:
-  en: f68c4f080ce55ff2
-  zh: 88a76d7f7f0b260e
-/deepseek-harness/developer-preview:
-  en: 4ef4d8a71ac143f0
-  zh: 1bfc3149ba8e5543
-/deepseek-harness/run:
-  en: 4e0248e4c6474fc6
-  zh: eb2fb8d78c7d6bc0
-/deepseek-harness/run/run-from-npm:
-  en: e22005cd42e6cbad
-  zh: 0f536f4208df1d60
-/deepseek-harness/run/run-from-source:
-  en: 819e3f7c144d0d64
-  zh: de815f040975dba7
-/deepseek-harness/community-and-support:
-  en: 20acf6451fdc869b
-  zh: d06246dd019ecef7
-/deepseek-harness/contributing:
-  en: cabc2d3e9f8898bd
-  zh: 83b6d238bae29ce3
-/deepseek-harness/development:
-  en: 803ca2b11b497bed
-  zh: 8b4071eb0e7783ef
-/deepseek-harness/citation:
-  en: 6704e9e5a8d49a91
-  zh: 85c9cdd8d56f8e9d
-/deepseek-harness/license:
-  en: 926995344fc1c72b
-  zh: c92fab5abf85932f
+/outputbot:
+  en: 4fe612f53d49a58b
+  zh: 7bba1f39482aa738
+/outputbot/features:
+  en: 9eb55e137a031f4b
+  zh: 85c66c2a5a523e44
+/outputbot/features/deepseek-harness:
+  en: 76fabd305e3f643e
+  zh: 7064e51ea32f6cc0
+/outputbot/features/ds-bot:
+  en: 689a6d29c8641d48
+  zh: 61ccf61355172632
+/outputbot/features/built-in-native-connectors:
+  en: 72e85c8ae8831055
+  zh: bef90ace5aa8b009
+/outputbot/features/tiktok-connector:
+  en: b1f31a5553201d5d
+  zh: d4ca80f25f17f2d0
+/outputbot/repository-layout:
+  en: e64d7bcbf29e9e96
+  zh: 007cc60eca43c411
+/outputbot/requirements:
+  en: de688bf51964c1bc
+  zh: dd3fad26162f59de
+/outputbot/getting-started:
+  en: 79eb659e005ff484
+  zh: 37665fe48339b410
+/outputbot/getting-started/clone-and-build:
+  en: 20897f3b4aa653b6
+  zh: a64f5aef4b50955c
+/outputbot/getting-started/run:
+  en: ac120cafff76b0c7
+  zh: e1177e348ece189c
+/outputbot/getting-started/use-ds-bot-as-a-dsh-plugin:
+  en: 651cdc55018635a0
+  zh: 71db18f850a9b6ca
+/outputbot/getting-started/configure-a-model:
+  en: 58235e75d7c277cd
+  zh: a996d7c0e710b2b4
+/outputbot/configuration:
+  en: 37f210b46aa90130
+  zh: 2d7d5609a9ed3cc3
+/outputbot/configuration/environment-variables:
+  en: efe7dabe898daa67
+  zh: 56007a8d91b0ea84
+/outputbot/configuration/ds-bot-plugin-configuration:
+  en: 0bd93b206b41194b
+  zh: 02c7b17de91de2fa
+/outputbot/configuration/data-secrets-and-backups:
+  en: 1c158b477fd1ca31
+  zh: 9594cfe37b0b7349
+/outputbot/tiktok-connector-setup:
+  en: 94f40a54556cf2b0
+  zh: a6a38adc7f0526ce
+/outputbot/tiktok-connector-setup/developer-mode-publishing-local-videos:
+  en: 1c214375812adb08
+  zh: 40bdff452802a755
+/outputbot/tiktok-connector-setup/business-mode-comments-and-direct-messages:
+  en: 71fa96817aab2207
+  zh: 8171c119bb587fd5
+/outputbot/tiktok-connector-setup/permissions:
+  en: 2caab6615df4f037
+  zh: 5ff0e3c34e2f81b4
+/outputbot/development:
+  en: 08b48c3d0b1898f2
+  zh: 6aa206f09591de9b
+/outputbot/development/common-root-commands:
+  en: 26f60d31723d3b84
+  zh: abe9cd8545aff3e1
+/outputbot/development/ds-bot-plugin-checks:
+  en: 08e570dfb686c1f9
+  zh: 086e221391a52e51
+/outputbot/development/repository-conventions:
+  en: 5cd9820beb831252
+  zh: ade6030163bf6154
+/outputbot/security-and-privacy:
+  en: 99cf27188628953f
+  zh: d6864a9685e0b369
+/outputbot/troubleshooting:
+  en: 6a03e8ffb01d8154
+  zh: 783108c53ef57b7d
+/outputbot/documentation:
+  en: 60086b37c8b6c239
+  zh: 15a36a5190379450
+/outputbot/license-and-credits:
+  en: da50858bc2c67446
+  zh: 3aa47120d7b4bfa9
