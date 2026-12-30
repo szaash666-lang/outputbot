@@ -1,0 +1,27 @@
+name: Feature request / 功能建议
+description: Describe a task you want Open Skydive to support. / 描述希望 Open Skydive 支持的任务。
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use fictional examples. Keep private data out of this public thread. / 请使用虚构的例子，避免在公开讨论中披露隐私。
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do? / 想完成什么任务？
+      description: Describe your current steps and where you get stuck. / 请描述当前操作步骤和遇到的困难。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like? / 理想的结果是什么？
+      description: A sample instruction and its expected outcome are helpful. / 可以给出一条示例指令及预期结果。
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Permissions and approval / 权限与确认
+      description: Optional. What can the app access, and when should it ask first? / 选填。应用可以访问哪些内容，哪些步骤应先征求确认？

@@ -1,0 +1,203 @@
+#ink,
+.annotation,
+.annotation svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.annotation svg {
+  filter: drop-shadow(0 1px 1px #fff9);
+}
+.annotation span {
+  position: absolute;
+  max-width: 80%;
+  width: max-content;
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: white;
+  box-shadow: 0 2px 8px #071b4238;
+  font:
+    600 14px/1.45 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* On the desktop, text is a dark speech balloon that wraps. The stroke keeps its color. */
+.overlay .annotation span {
+  max-width: min(420px, 80vw);
+  padding: 9px 16px;
+  border-radius: 20px;
+  border-width: 2px;
+  border-style: solid;
+  background: #0c0c0ef2 !important;
+  color: #f2f2f4 !important;
+  font: 600 18px/1.35 system-ui, sans-serif;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.annotation .dismiss {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #172234cc;
+  color: white;
+  font:
+    600 13px/1 system-ui,
+    sans-serif;
+  box-shadow: 0 2px 6px #071b4240;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+.annotation:hover .dismiss,
+.annotation .dismiss:focus-visible {
+  pointer-events: auto;
+  opacity: 0.78;
+}
+@media (hover: none) {
+  .annotation .dismiss {
+    pointer-events: auto;
+    opacity: 0.78;
+  }
+}
+.annotation .dismiss:hover {
+  opacity: 1;
+  color: white;
+  background: #172234;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.annotation {
+  animation: arrive 0.12s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.2;
+  }
+}
+#vpointer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  transform: translate(-4px, -3px);
+  pointer-events: none;
+  z-index: 10;
+  filter: drop-shadow(0 2px 5px #071b4266);
+  transition:
+    left 0.09s ease-out,
+    top 0.09s ease-out;
+}
+#vpointer svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+#vpointer .pulse {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid #235bff;
+  background: #235bff24;
+  transform: translate(-50%, -50%) scale(0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+#vpointer[data-button='right'] .pulse {
+  border-color: #0b46d9;
+  border-style: dashed;
+}
+#vpointer[data-state='click'] .pulse {
+  animation: vpointer-pulse 0.42s ease-out forwards;
+}
+#vpointer[data-state='click'][data-count='2'] .pulse {
+  animation: vpointer-pulse 0.22s ease-out 2 forwards;
+}
+@keyframes vpointer-pulse {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.65);
+  }
+}
+#control-numbers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+}
+.control-number-ring {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2.5px solid #235bff;
+  border-radius: 8px;
+  background: #235bff18;
+  box-shadow: 0 0 0 1px #ffffffcc inset;
+  pointer-events: none;
+}
+.control-number-badge {
+  position: absolute;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: #132238eb;
+  color: #ffffff;
+  border: 1.5px solid #ffffffdd;
+  box-shadow: 0 2px 6px #071b4252;
+  font:
+    700 12px/17px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    system-ui,
+    sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-24%, -62%);
+}
+.control-number-badge.edge-top {
+  transform: translate(-24%, 4%);
+}
+.control-number-badge.edge-left {
+  transform: translate(4%, -62%);
+}
+.control-number-badge.edge-top.edge-left {
+  transform: translate(4%, 4%);
+}
+.control-number-badge.edge-right {
+  transform: translate(-96%, -62%);
+}
+.control-number-badge.edge-top.edge-right {
+  transform: translate(-96%, 4%);
+}
+.control-number-badge.disambiguate {
+  background: #235bff;
+  border-color: #ffffff;
+  box-shadow:
+    0 2px 8px #071b4266,
+    0 0 0 2px #235bff40;
+  font-size: 13px;
+  min-width: 22px;
+  height: 22px;
+  line-height: 19px;
+}

@@ -1,0 +1,39 @@
+{
+  "name": "open-skydive-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DS Bot plugin: Open Skydive sidecar for screen observation, OCR, verification, and annotations.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "plugin.js",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "ds-bot",
+    "open-skydive"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "exports": {
+    ".": "./plugin.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "plugin.js",
+    "src/",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test --test-timeout=30000 test/*.test.js"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-mcp-client": ">=0.2.2-rc.5",
+    "ds-bot": "*"
+  }
+}

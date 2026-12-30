@@ -357,3 +357,11 @@ Includes or depends on the following third-party components:
   - Inline HTML sandbox theme bridge & error capture adapted from
     @deepseek-ai/dsh-client-ui-sidebar-documentpreview (MIT License, Copyright (c) 2026 DeepSeek)
     and Agent Showcard 1.0 Specification (liliMozi/showcard).
+
+Open Skydive (third_party/open-skydive/)
+Apache License, Version 2.0, Copyright Valen Team
+https://github.com/Valen-Team/open-skydive
+Pinned at v0.7.0 (3a13c5e61591b2fa71e8fee67be24fffd17a0b1d). The DS Bot
+plugin packages/plugin/open-skydive launches this tree as a sidecar for
+screen observation, OCR, verification, and annotations. Desktop clicks stay
+on the existing Computer Use provider.

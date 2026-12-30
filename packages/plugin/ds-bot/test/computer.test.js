@@ -128,8 +128,10 @@ test('protected apps match by id, name and executable', () => {
     { name: 'DeepSeek Harness' },
     { name: 'Keychain Access' },
     { name: 'Credential Manager' },
+    { name: 'Open Skydive' },
     { path: '/Applications/DSH Computer Use.app/Contents/MacOS/dsh-cua-native' },
     { path: 'C:\\Windows\\ImmersiveControlPanel\\SystemSettings.exe' },
+    { path: 'C:\\Users\\me\\AppData\\Local\\Programs\\Open Skydive\\Open Skydive.exe' },
   ]) assert.equal(isProtectedApp(app), true, JSON.stringify(app))
   assert.equal(isProtectedApp({ name: 'Notes' }), false)
   assert.equal(isProtectedApp({ id: 'com.apple.Notes' }), false)

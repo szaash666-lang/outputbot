@@ -1,0 +1,340 @@
+// Only the app and modules it loads at runtime belong in a distributable.
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import {
+  chmodSync,
+  closeSync,
+  copyFileSync,
+  createReadStream,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { modelManifest, modelName, modelSha256 } from '../desktop/speech.mjs'
+import { resolveTarCommand } from './voice-install.mjs'
+
+export const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)))
+const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
+export const manifest = read(join(root, 'package.json'))
+const lock = read(join(root, 'package-lock.json')).packages
+const modules = join(root, 'node_modules')
+const sources = {
+  desktop: [
+    'action-stream.mjs',
+    'anthropic.mjs',
+    'ax-linux.mjs',
+    'ax-macos.mjs',
+    'ax-windows.mjs',
+    'ax-worker.mjs',
+    'ax.mjs',
+    'capsule-layout.mjs',
+    'capture.mjs',
+    'chat-vision.mjs',
+    'cli-planner.mjs',
+    'codex-bootstrap.mjs',
+    'codex-planner.mjs',
+    'config.mjs',
+    'control-numbers.mjs',
+    'control.mjs',
+    'decision-answer.mjs',
+    'deepseek-vision.mjs',
+    'display-follow.mjs',
+    'duplex.mjs',
+    'file-drop.mjs',
+    'follow-up-router.mjs',
+    'frame-delta-codec.mjs',
+    'frame-delta.mjs',
+    'gemini-vision.mjs',
+    'global-ptt.mjs',
+    'grid.mjs',
+    'instant-warmup.mjs',
+    'known-apps.mjs',
+    'local-discovery.mjs',
+    'mac-permissions.mjs',
+    'macos.mjs',
+    'main.mjs',
+    'mcp.mjs',
+    'native-approval.mjs',
+    'native-file-ops.mjs',
+    'native-menu.mjs',
+    'native-route.mjs',
+    'ocr-comparison.mjs',
+    'ocr-region-delta.mjs',
+    'ocr.mjs',
+    'overlay.cjs',
+    'picker.cjs',
+    'planning-watch.mjs',
+    'preload.cjs',
+    'probe.mjs',
+    'ptt.mjs',
+    'setup.mjs',
+    'single-instance.mjs',
+    'speech-packs.mjs',
+    'speech-pool.mjs',
+    'speech-worker.mjs',
+    'speech.mjs',
+    'start.mjs',
+    'text-model.mjs',
+    'tray.mjs',
+    'undo.mjs',
+    'update-prompt.mjs',
+    'updater.mjs',
+    'valen-decision.mjs',
+    'virtual-pointer.mjs',
+    'vision.mjs',
+    'voice-intent.mjs',
+    'voice-readiness.mjs',
+    'wayland-portal.py',
+    'wayland.mjs',
+    'window-layout.mjs',
+    'window-policy.mjs',
+    'windows-input-verifier.mjs',
+    'windows.mjs',
+    'workflows.mjs',
+    'x11.mjs',
+  ],
+  src: [
+    'actions.mjs',
+    'activity.mjs',
+    'canvas-state.mjs',
+    'context-compaction.mjs',
+    'fast.mjs',
+    'follow-up.mjs',
+    'key-detect.mjs',
+    'local.mjs',
+    'openai-models.mjs',
+    'paused-questions.mjs',
+    'planning-turn.mjs',
+    'safety-floor.mjs',
+    'session.mjs',
+    'shortcuts.mjs',
+    'task-progress.mjs',
+    'terms.mjs',
+    'viewport.mjs',
+    'voice-test.mjs',
+    'workflows.mjs',
+    'yield-policy.mjs',
+  ],
+  ui: [
+    'activity.mjs',
+    'app.mjs',
+    'audio-worklet.js',
+    'composer-status.mjs',
+    'icons.mjs',
+    'index.html',
+    'ink.css',
+    'ink.mjs',
+    'language.mjs',
+    'launch.mjs',
+    'mac-start.mjs',
+    'media.mjs',
+    'overlay.html',
+    'overlay.mjs',
+    'progress-bubble.mjs',
+    'pt-br.mjs',
+    'ptt.mjs',
+    'ripple.mjs',
+    'select.html',
+    'select.mjs',
+    'style.css',
+  ],
+  tools: ['voice-install.mjs', 'voice-download.mjs'],
+  'tools/fixtures': ['schedule.html', 'studio.html', 'studio.js', 'quotes.html', 'decision.html', 'decision.js'],
+  assets: ['icon.png'],
+}
+
+export async function sha256(file) {
+  const hash = createHash('sha256')
+  for await (const chunk of createReadStream(file)) hash.update(chunk)
+  return hash.digest('hex')
+}
+
+export function sha256FileSync(file) {
+  const hash = createHash('sha256')
+  const fd = openSync(file, 'r')
+  const buffer = Buffer.allocUnsafe(1024 * 1024)
+  try {
+    for (;;) {
+      const bytesRead = readSync(fd, buffer, 0, buffer.length, null)
+      if (bytesRead === 0) break
+      hash.update(buffer.subarray(0, bytesRead))
+    }
+  } finally {
+    closeSync(fd)
+  }
+  return hash.digest('hex')
+}
+
+// A pre-extracted directory must contain the same payload as the pinned archive.
+export function collectBundledVoiceFiles(dir, expected = modelManifest) {
+  if (!lstatSync(dir, { throwIfNoEntry: false })?.isDirectory())
+    throw Error('Incomplete or invalid speech model directory: ' + dir)
+  return Object.keys(modelManifest).map((name) => {
+    const source = join(dir, name)
+    const file = lstatSync(source, { throwIfNoEntry: false })
+    const [size, digest] = expected[name]
+    if (!file?.isFile() || file.size !== size || sha256FileSync(source) !== digest)
+      throw Error('Incomplete or invalid speech model file: ' + source)
+    return { name, source }
+  })
+}
+
+export async function verifyElectron(target, zip) {
+  const pinned = manifest.devDependencies.electron
+  const checksums = read(join(modules, 'electron/checksums.json'))
+  const expected = checksums['electron-v' + pinned + '-' + target + '.zip']
+  if (!expected || pinned !== lock['node_modules/electron'].version || (await sha256(zip)) !== expected)
+    throw Error('Electron does not match the pinned ZIP checksum for ' + target)
+}
+
+function copy(source, dest) {
+  mkdirSync(dirname(dest), { recursive: true })
+  copyFileSync(source, dest)
+  chmodSync(dest, 0o644)
+}
+
+// Pass no destination for --check. This checks all inputs without creating files.
+export function stageApp(target, app, options = {}) {
+  const {
+    withVoice = null,
+    resourcesDir = null,
+    expectedSha256 = modelSha256,
+    expectedVoiceFiles = modelManifest,
+    exec = execFileSync,
+    platform = process.platform,
+    env = process.env,
+  } = options || {}
+  const { name, productName, version, license, type, main } = manifest
+  if (!/^\d+\.\d+\.\d+$/.test(version) || lock[''].version !== version || main !== 'desktop/start.mjs')
+    throw Error('Unexpected package metadata or stale lockfile')
+  const native = realpathSync(process.env.SKYDIVE_NATIVE_MODULES || modules)
+  const koffi = '@koromix/koffi-' + target
+  const sherpa = 'sherpa-onnx-' + target.replace('win32-', 'win-')
+  const bundled = []
+  function add(source, relativePath) {
+    if (!lstatSync(source).isFile() || realpathSync(source) !== source)
+      throw Error('Expected a regular file: ' + source)
+    if (app) copy(source, join(app, relativePath))
+    bundled.push(relativePath)
+  }
+  for (const [dir, files] of Object.entries(sources))
+    for (const file of files) add(join(root, dir, file), join(dir, file))
+  for (const pkg of ['koffi', 'sherpa-onnx-node', koffi, sherpa]) {
+    const from = join([koffi, sherpa].includes(pkg) ? native : modules, pkg)
+    const dest = join('node_modules', pkg)
+    const meta = read(join(from, 'package.json'))
+    const pin = lock['node_modules/' + pkg]
+    if (!pin || pin.dev || meta.name !== pkg || meta.version !== pin.version)
+      throw Error('Missing or wrong version for ' + pkg)
+    function include(dir, pattern) {
+      for (const file of readdirSync(join(from, dir))) {
+        if (pattern.test(file)) add(join(from, dir, file), join(dest, dir, file))
+      }
+    }
+    include('', /^(?:package\.json|[\w.-]+\.[cm]?js|(?:license|notice|copying)(?:\.[\w-]+)?)$/i)
+    if (pkg === 'koffi') {
+      include('src/koffi', /^(?:index|indirect)\.c?js$/)
+      include('src/koffi/src', /^static\.c?js$/)
+    }
+    if (pkg === koffi) {
+      const bindings = readdirSync(from).filter(
+        (dir) => !dir.startsWith('musl') && /^[\w-]+$/.test(dir) && existsSync(join(from, dir, 'koffi.node')),
+      )
+      if (bindings.length !== 1) throw Error('Expected one Koffi binary for ' + target)
+      const binding = join(bindings[0], 'koffi.node')
+      add(join(from, binding), join(dest, binding))
+      add(join(modules, 'koffi/LICENSE.txt'), join(dest, 'LICENSE.txt'))
+    }
+    if (pkg === sherpa) {
+      add(join(from, 'sherpa-onnx.node'), join(dest, 'sherpa-onnx.node'))
+      const library = target.startsWith('darwin-')
+        ? /^[\w.-]+\.dylib$/i
+        : target.startsWith('win32-')
+          ? /^[\w.-]+\.dll$/i
+          : /^[\w.-]+\.so(?:\.\d+)*$/
+      include('', library)
+      const prefix = dest + sep
+      if (
+        !bundled.some((f) => {
+          if (!f.startsWith(prefix)) return false
+          const file = f.slice(prefix.length)
+          return /^(?:lib)?onnxruntime\./i.test(file) && library.test(file)
+        })
+      )
+        throw Error('Missing ONNX runtime for ' + target)
+    }
+  }
+  add(join(root, 'LICENSE'), 'LICENSE')
+  add(join(root, 'docs/licenses/onnxruntime.txt'), 'LICENSE-onnxruntime.txt')
+  add(join(root, 'tools/licenses/Apache-2.0.txt'), 'LICENSE-sherpa-onnx.txt')
+
+  if (withVoice) {
+    const voiceInput = resolve(String(withVoice))
+    const inputInfo = lstatSync(voiceInput, { throwIfNoEntry: false })
+    if (!inputInfo) throw Error('Speech pack input not found: ' + voiceInput)
+    if (inputInfo.isSymbolicLink()) throw Error('Speech pack input must not be a symbolic link: ' + voiceInput)
+
+    let voiceSourceDir = voiceInput
+    let tempExtractDir = null
+    try {
+      if (inputInfo.isFile()) {
+        if (sha256FileSync(voiceInput) !== String(expectedSha256).toLowerCase()) {
+          throw Error('语音模型校验失败: ' + voiceInput)
+        }
+        tempExtractDir = mkdtempSync(join(tmpdir(), 'skydive-stage-voice-'))
+        exec(resolveTarCommand({ platform, env }), ['-xjf', voiceInput, '-C', tempExtractDir], { windowsHide: true })
+        voiceSourceDir = join(tempExtractDir, modelName)
+      } else if (!inputInfo.isDirectory()) {
+        throw Error('Expected a speech archive (.tar.bz2) or model directory: ' + voiceInput)
+      }
+
+      const voiceEntries = collectBundledVoiceFiles(voiceSourceDir, expectedVoiceFiles)
+      const noticeSource = join(root, 'docs/licenses/x-asr-notice.txt')
+      const licenseSource = join(root, 'tools/licenses/Apache-2.0.txt')
+      add(noticeSource, 'NOTICE-x-asr-model.txt')
+
+      const voiceDestDir = app
+        ? join(
+            resourcesDir
+              ? resolve(resourcesDir)
+              : basename(app) === 'app' && /^resources$/i.test(basename(dirname(app)))
+                ? dirname(app)
+                : join(app, 'resources'),
+            'voice',
+            modelName,
+          )
+        : null
+      const voiceRelBase = app ? relative(app, voiceDestDir) : join('resources', 'voice', modelName)
+
+      const addVoiceFile = (source, fileName) => {
+        if (voiceDestDir) copy(source, join(voiceDestDir, fileName))
+        bundled.push(join(voiceRelBase, fileName))
+      }
+
+      for (const entry of voiceEntries) addVoiceFile(entry.source, entry.name)
+      addVoiceFile(noticeSource, 'NOTICE-x-asr-model.txt')
+      addVoiceFile(licenseSource, 'LICENSE-x-asr-model.txt')
+    } finally {
+      if (tempExtractDir) rmSync(tempExtractDir, { recursive: true, force: true })
+    }
+  }
+
+  if (app)
+    writeFileSync(
+      join(app, 'package.json'),
+      JSON.stringify({ name, productName, version, license, type, main }) + '\n',
+    )
+  bundled.push('package.json')
+  return bundled
+}

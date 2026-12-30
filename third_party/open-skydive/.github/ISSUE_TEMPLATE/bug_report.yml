@@ -1,0 +1,36 @@
+name: Bug report / 问题反馈
+description: Report a reproducible problem or accessibility barrier. / 反馈故障或无障碍使用困难。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Use sample data and remove private details. [Report vulnerabilities privately](https://github.com/Valen-Team/open-skydive/security/advisories/new).
+        这里的内容会公开。请使用示例数据并移除隐私信息。[安全漏洞请私下报告](https://github.com/Valen-Team/open-skydive/security/advisories/new)。
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment / 版本与环境
+      description: Include the app version or commit, OS or browser, and where the issue occurred. / 请注明版本或提交、系统或浏览器，以及出问题的场景。
+      placeholder: "v0.7.0 · Windows 11 · desktop / 真实桌面"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Include a sample command and relevant settings. / 可附上示例指令和相关设置。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior / 预期与实际结果
+      description: What did you expect, and what happened instead? / 你预期看到什么？实际发生了什么？
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context / 补充信息
+      description: Optional. Include redacted errors or relevant assistive technology and input methods. / 选填。可提供脱敏后的错误信息、辅助技术或输入方式。

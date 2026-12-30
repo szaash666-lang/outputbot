@@ -57,3 +57,6 @@ native/system/test/bin/
 .dsh-dsbot-test*/
 .dsh-dsbot-shots/
 .dsh-dsbot-dev*/
+
+# Optional local install of the pinned Open Skydive sidecar.
+third_party/open-skydive/node_modules/

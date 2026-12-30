@@ -1,0 +1,4 @@
+# Optional Open Skydive observation plugin. Not mounted by shipped profiles.
+- insert:
+    - id: open-skydive
+      name: open-skydive-plugin
